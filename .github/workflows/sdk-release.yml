@@ -1,0 +1,27 @@
+name: SDK release
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Swift package
+        run: swift build
+      - name: Create Android SDK source archive
+        run: zip -r appvidence-android-sdk-${GITHUB_REF_NAME}.zip sdks/android
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            appvidence-android-sdk-${GITHUB_REF_NAME#v}.zip \
+            --title "Appvidence SDK ${GITHUB_REF_NAME}" \
+            --generate-notes
